@@ -1,4 +1,4 @@
-import { SITE, BLVD, bookUrl, PROMO, GROUPS, CATEGORIES, GUIDES, SERVICES, ADDONS, QUICK_BOOK, EXPERIENCE, REVIEWS, REVIEW_EXCLUDE, MEMBERSHIP, GALLERY, FAQ } from './data.mjs';
+import { SITE, BLVD, bookUrl, PROMO, GROUPS, CATEGORIES, GUIDES, SERVICES, ADDONS, QUICK_BOOK, EXPERIENCE, REVIEWS, REVIEW_EXCLUDE, MEMBERSHIP, GALLERY, FAQ, FRIENDSWOOD, POSTS } from './data.mjs';
 
 export const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const money = (n) => `$${Number(n).toFixed(n % 1 ? 2 : 0)}`;
@@ -50,10 +50,11 @@ const navLinks = [
   ['/#membership', 'Membership'],
   ['/#reviews', 'Reviews'],
   ['/gallery', 'Gallery'],
+  ['/friendswood', 'Friendswood'],
   ['/#contact', 'Contact'],
 ];
 
-export function head({ title, description, canonical, image = '/assets/taylor-steam-facial.jpg', schema = [], noindex = false, preload = [] }) {
+export function head({ title, description, canonical, image = '/assets/taylor-steam-facial.jpg', schema = [], noindex = false, preload = [], ogType = 'website' }) {
   const url = SITE.url + canonical;
   return `<!DOCTYPE html>
 <html lang="en">
@@ -70,7 +71,7 @@ export function head({ title, description, canonical, image = '/assets/taylor-st
   <meta property="og:site_name" content="${esc(SITE.name)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${ogType}">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:image" content="${esc(SITE.url + image)}">
   <meta name="twitter:card" content="summary_large_image">
@@ -125,7 +126,7 @@ export function footer() {
       <div class="footer-brand">
         <img src="/assets/tme-logo-sm.webp" alt="" width="88" height="90" class="footer-logo">
         <p class="footer-tag">Your glow. Your confidence. Your self care.</p>
-        <p>Licensed esthetician in a private suite at Pearland Town Center. Facials, waxing, sugaring and corrective skincare for women and men.</p>
+        <p>Licensed esthetician in a private suite in Friendswood, TX. Facials, waxing, sugaring and corrective skincare for women and men.</p>
       </div>
       <nav class="footer-nav" aria-label="Footer">
         <h2 class="footer-heading">Explore</h2>
@@ -134,6 +135,9 @@ export function footer() {
           <li><a href="/services">Full menu</a></li>
           <li><a href="/#membership">VIP Membership</a></li>
           <li><a href="/gallery">Gallery</a></li>
+          <li><a href="/friendswood">Friendswood location</a></li>
+          <li><a href="/pearland">Pearland location</a></li>
+          <li><a href="/blog">News</a></li>
           <li><a href="/#faq">FAQ</a></li>
           <li><a href="/accessibility">Accessibility</a></li>
         </ul>
@@ -151,7 +155,7 @@ export function footer() {
       <div class="footer-contact">
         <h2 class="footer-heading">Visit</h2>
         <address>
-          ${esc(a.street)}<br>${esc(a.landmark)}<br>${esc(a.city)}, ${esc(a.region)} ${esc(a.zip)}<br>
+          ${esc(a.street)}<br>Inside ${esc(a.landmark)}<br>${esc(a.city)}, ${esc(a.region)} ${esc(a.zip)}<br>
           <a href="${SITE.phoneHref}">${SITE.phone}</a><br>
           <a href="mailto:${SITE.email}">${SITE.email}</a>
         </address>
@@ -166,6 +170,7 @@ export function footer() {
       <p>&copy; ${new Date().getFullYear()} ${esc(SITE.name)}. All rights reserved.</p>
       <p class="footer-tagline">Self-care isn't selfish. It's necessary.</p>
     </div>
+    <p class="footer-credit">This website was created and powered by <a href="https://smartscaleagent.com/contact" target="_blank" rel="noopener">Smart Scale LLC<span class="sr-only"> (opens in a new tab)</span></a></p>
   </div>
 </footer>
 <nav class="mobile-book-bar" aria-label="Quick booking">
@@ -201,16 +206,19 @@ function promoPopup() {
   return `<div class="promo-modal" id="promo-modal" data-promo-id="${esc(PROMO.id)}" hidden>
   <div class="promo-backdrop" data-promo-close></div>
   <div class="promo-dialog gold-frame" role="dialog" aria-modal="true" aria-labelledby="promo-title" aria-describedby="promo-body">
-    <button type="button" class="promo-close" data-promo-close aria-label="Close offer">${ICONS.close}</button>
-    <div class="promo-media"><img src="/${esc(PROMO.image)}" alt="${esc(PROMO.imageAlt)}" width="675" height="1200" loading="lazy"></div>
+    <button type="button" class="promo-close" data-promo-close aria-label="Close announcement">${ICONS.close}</button>
+    <div class="promo-media"><img src="/${esc(PROMO.image)}" alt="${esc(PROMO.imageAlt)}" width="${PROMO.imageW || 675}" height="${PROMO.imageH || 1200}" loading="lazy"></div>
     <div class="promo-content">
+      <img class="promo-logo" src="/assets/tme-logo-sm.webp" alt="" width="84" height="86" loading="lazy">
       <p class="eyebrow">${esc(PROMO.eyebrow)}</p>
       <h2 id="promo-title" class="promo-title">${esc(PROMO.title)}</h2>
       <p class="promo-highlight">${esc(PROMO.highlight)}</p>
       <p id="promo-body" class="promo-body">${esc(PROMO.body)}</p>
+      ${PROMO.address ? `<p class="promo-address">${ICONS.pin}<span>${PROMO.address.map(esc).join('<br>')}</span></p>` : ''}
       ${bookLink(PROMO.cta.path, esc(PROMO.cta.label), 'btn btn-primary btn-block')}
-      <button type="button" class="promo-dismiss" data-promo-close>No thanks</button>
-      <p class="promo-fine">${esc(PROMO.fine)}</p>
+      ${PROMO.secondary ? `<a class="btn btn-outline btn-block" href="${esc(PROMO.secondary.href)}">${esc(PROMO.secondary.label)}</a>` : ''}
+      <button type="button" class="promo-dismiss" data-promo-close>${esc(PROMO.dismiss || 'No thanks')}</button>
+      ${PROMO.fine ? `<p class="promo-fine">${esc(PROMO.fine)}</p>` : ''}
     </div>
   </div>
 </div>`;
@@ -252,7 +260,7 @@ export function faqBlock(items, { title = 'Questions, answered', id = 'faq' } = 
 
 const marquee = () => `<div class="marquee" aria-hidden="true">
   <div class="marquee-track">
-    ${Array(2).fill(['Facials', 'HydraFacial', 'Brazilian Wax', 'Sugaring', 'Brows & Lashes', "Men's Grooming", 'Pearland, TX'].map((w) => `<span>${w}</span><span class="marquee-dot"></span>`).join('')).join('')}
+    ${Array(2).fill(['Facials', 'HydraFacial', 'Brazilian Wax', 'Sugaring', 'Brows & Lashes', "Men's Grooming", 'Friendswood, TX'].map((w) => `<span>${w}</span><span class="marquee-dot"></span>`).join('')).join('')}
   </div>
 </div>`;
 
@@ -275,7 +283,8 @@ export const businessSchema = () => ({
   priceRange: '$$',
   address: { '@type': 'PostalAddress', streetAddress: SITE.address.street, addressLocality: SITE.address.city, addressRegion: SITE.address.region, postalCode: SITE.address.zip, addressCountry: 'US' },
   geo: { '@type': 'GeoCoordinates', latitude: SITE.geo.lat, longitude: SITE.geo.lng },
-  areaServed: ['Pearland TX', 'Friendswood TX', 'Manvel TX', 'Alvin TX', 'South Houston TX'],
+  areaServed: ['Friendswood TX', 'Pearland TX', 'League City TX', 'Alvin TX', 'Manvel TX'],
+  hasMap: SITE.directions,
   openingHoursSpecification: SITE.hours.filter((h) => h.opens).map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.schemaDays, opens: h.opens, closes: h.closes })),
   sameAs: Object.values(SITE.social),
   hasOfferCatalog: {
@@ -284,6 +293,25 @@ export const businessSchema = () => ({
     itemListElement: CATEGORIES.map((c) => ({ '@type': 'OfferCatalog', name: c.plural, url: `${SITE.url}/services#${c.id}` })),
   },
 });
+
+// The Pearland suite, marked up only on its own page. No hours: appointments there are limited.
+export const pearlandSchema = () => ({
+  '@context': 'https://schema.org',
+  '@type': 'BeautySalon',
+  '@id': SITE.url + '/pearland#business',
+  name: `${SITE.name} (Pearland)`,
+  image: SITE.url + '/assets/taylor-steam-facial.jpg',
+  url: SITE.url + '/pearland',
+  telephone: '+1-346-219-3881',
+  priceRange: '$$',
+  address: { '@type': 'PostalAddress', streetAddress: SITE.pearland.street, addressLocality: SITE.pearland.city, addressRegion: SITE.pearland.region, postalCode: SITE.pearland.zip, addressCountry: 'US' },
+  geo: { '@type': 'GeoCoordinates', latitude: SITE.pearland.geo.lat, longitude: SITE.pearland.geo.lng },
+  parentOrganization: { '@id': SITE.url + '/#business' },
+});
+
+const crumbs = (...items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE.url + path })) });
+const hoursTable = () => `<table class="hours"><tbody>${SITE.hours.map((h) => `<tr><th scope="row">${esc(h.days)}</th><td>${h.opens ? `${h.open} to ${h.close}` : 'Closed'}</td></tr>`).join('')}</tbody></table>`;
+const landmarkLink = () => `<a href="${esc(SITE.address.landmarkUrl)}" target="_blank" rel="noopener">${esc(SITE.address.landmark)}<span class="sr-only"> (opens in a new tab)</span></a>`;
 
 // ---------- HOME ----------
 const HOME_TABS = [
@@ -303,8 +331,8 @@ export function homePage() {
   const tabCount = (t) => t.slugs ? SERVICES.filter((s) => s.cat.startsWith('him')).length : inCat(t.id).length;
 
   return `${head({
-    title: 'Pearland Skincare and Body Waxing | Taylor Made Esthetics',
-    description: 'Taylor Made Esthetics is a licensed esthetician in Pearland Town Center offering facials, HydraFacial, Brazilian waxing, sugaring and men\'s grooming in a private suite. Book online in seconds.',
+    title: 'Friendswood Skincare and Body Waxing | Taylor Made Esthetics',
+    description: 'Taylor Made Esthetics is a licensed esthetician in Friendswood, TX offering facials, HydraFacial, Brazilian waxing, sugaring and men\'s grooming in a private suite. Now open at 119 W Parkwood Ave. Book online.',
     canonical: '/',
     schema: [businessSchema(), faqSchema(FAQ)],
     preload: ['/assets/hero-facial-poster.webp'],
@@ -322,9 +350,9 @@ ${header('')}
     </div>
     <div class="container hero-inner">
       <div class="hero-content">
-        <p class="kicker">Licensed esthetician &middot; Private suite</p>
-        <h1 class="hero-title" id="hero-title">Pearland Skincare and Body Waxing</h1>
-        <p class="hero-location">${esc(a.landmark)}, ${esc(a.city)}, ${esc(a.region)}</p>
+        <p class="kicker"><a class="kicker-link" href="/friendswood">Now open in Friendswood</a> &middot; Licensed esthetician</p>
+        <h1 class="hero-title" id="hero-title">Friendswood Skincare and Body Waxing</h1>
+        <p class="hero-location">${esc(a.street)}, ${esc(a.city)}, ${esc(a.region)}</p>
         <p class="hero-desc">Luxury facials, HydraFacial, Brazilian waxing and sugaring in a private suite, tailored to your skin. Where healthy skin meets confidence.</p>
         <div class="hero-ctas">
           ${bookLink(BLVD.menu, 'Book an Appointment', 'btn btn-primary btn-lg')}
@@ -344,7 +372,7 @@ ${header('')}
 
   <section class="quick-book" id="quick-book" aria-labelledby="quick-book-title">
     <div class="container">
-      <h2 class="quick-book-title" id="quick-book-title"><span class="script">Pearland Skin and Waxing Services</span><span class="quick-book-sub-title">Choose where to start</span></h2>
+      <h2 class="quick-book-title" id="quick-book-title"><span class="script">Friendswood Skin and Waxing Services</span><span class="quick-book-sub-title">Choose where to start</span></h2>
     </div>
     <ul class="quick-book-grid">
       ${QUICK_BOOK.map((q) => `<li class="quick-book-item">
@@ -362,7 +390,7 @@ ${header('')}
     <div class="container about-grid">
       <div class="about-media">
         <div class="arch arch-photo gold-frame">
-          <img src="/assets/taylor-arch.webp" alt="Taylor, a licensed esthetician with blonde curls and black scrubs, smiling on a pink velvet sofa in her Pearland suite." width="515" height="575" loading="lazy">
+          <img src="/assets/taylor-arch.webp" alt="Taylor, a licensed esthetician with blonde curls and black scrubs, smiling on a pink velvet sofa in her treatment suite." width="515" height="575" loading="lazy">
         </div>
         <div class="about-thumbs">
           <img src="/assets/taylor-facial-massage.webp" alt="Taylor gently massaging a client's face during a facial, with a pink ring light beside the bed." width="802" height="900" loading="lazy">
@@ -460,14 +488,17 @@ ${header('')}
         <p class="eyebrow">Visit</p>
         <h2 class="section-title" id="contact-title">Book Your <em>Glow</em></h2>
         <div class="contact-items">
-          <div class="contact-item"><span class="contact-icon">${ICONS.pin}</span><div><h3>Location</h3><p>${esc(a.street)}<br>${esc(a.landmark)}<br>${esc(a.city)}, ${esc(a.region)} ${esc(a.zip)}</p><a href="${esc(SITE.googleMaps)}" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a></div></div>
+          <div class="contact-item"><span class="contact-icon">${ICONS.pin}</span><div><h3>Location</h3><p>${esc(a.street)}<br>Inside ${esc(a.landmark)}<br>${esc(a.city)}, ${esc(a.region)} ${esc(a.zip)}</p><a href="${esc(SITE.directions)}" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a><p class="contact-note">Also in Pearland, with limited appointments. <a href="/pearland">Pearland details</a></p></div></div>
           <div class="contact-item"><span class="contact-icon">${ICONS.clock}</span><div><h3>Hours</h3><table class="hours"><tbody>${hoursRows}</tbody></table></div></div>
           <div class="contact-item"><span class="contact-icon">${ICONS.phone}</span><div><h3>Contact</h3><p><a href="${SITE.phoneHref}">${SITE.phone}</a><br><a href="mailto:${SITE.email}">${SITE.email}</a></p></div></div>
         </div>
-        ${bookLink(BLVD.menu, 'Book an Appointment', 'btn btn-primary btn-lg')}
+        <div class="contact-ctas">
+          ${bookLink(BLVD.menu, 'Book an Appointment', 'btn btn-primary btn-lg')}
+          <a href="/friendswood" class="btn btn-outline btn-lg">See the Friendswood suite</a>
+        </div>
       </div>
       <div class="contact-map gold-frame">
-        <iframe src="${esc(SITE.mapEmbed)}" width="100%" height="100%" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing Taylor Made Esthetics at Pearland Town Center"></iframe>
+        <iframe src="${esc(SITE.mapEmbed)}" width="100%" height="100%" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing Taylor Made Esthetics at 119 W Parkwood Ave in Friendswood"></iframe>
       </div>
     </div>
   </section>
@@ -482,8 +513,8 @@ export function servicesIndexPage() {
   // Men's grooming lists only men-specific items; shared waxing lives in the waxing list above.
   const listFor = (c) => c.id === 'him-grooming' ? inCat(c.id, { includeAlt: false }) : inCat(c.id);
   return `${head({
-    title: 'Pearland Skincare and Waxing Services, Menu & Prices | Taylor Made Esthetics',
-    description: 'Full menu with prices: facials, HydraFacial, Brazilian and body waxing, sugaring, brows and lashes, spa packages and men\'s grooming at Taylor Made Esthetics in Pearland, TX. Book any service online.',
+    title: 'Friendswood Skincare and Waxing Services, Menu & Prices | Taylor Made Esthetics',
+    description: 'Full menu with prices: facials, HydraFacial, Brazilian and body waxing, sugaring, brows and lashes, spa packages and men\'s grooming at Taylor Made Esthetics in Friendswood, TX. Book any service online.',
     canonical: '/services',
     schema: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: 'Services', item: SITE.url + '/services' }] }],
   })}
@@ -494,7 +525,7 @@ ${header('services')}
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Menu</li></ol></nav>
       <p class="kicker">The menu</p>
-      <h1 class="page-title" id="page-title">Pearland Skincare and Waxing Services</h1>
+      <h1 class="page-title" id="page-title">Friendswood Skincare and Waxing Services</h1>
       <p class="page-lead">Every service books directly online. Not sure where to start? <a href="/#contact">Call or text Taylor</a> and she will point you to the right one.</p>
     </div>
   </section>
@@ -549,8 +580,8 @@ export function servicePage(s) {
   const guide = GUIDES[cat.guide];
   const related = inCat(s.cat).filter((x) => x.slug !== s.slug).slice(0, 3);
   const direct = s.blvd.includes('/s_');
-  const title = `${s.name} in Pearland, TX | Taylor Made Esthetics`;
-  const description = `${s.short} ${money(s.price)} at Taylor Made Esthetics, a private esthetics suite in Pearland Town Center. Book online.`.slice(0, 158);
+  const title = `${s.name} in Friendswood, TX | Taylor Made Esthetics`;
+  const description = `${s.short} ${money(s.price)} at Taylor Made Esthetics, a private esthetics suite in Friendswood, TX. Book online.`.slice(0, 158);
   const schema = [
     {
       '@context': 'https://schema.org',
@@ -559,7 +590,7 @@ export function servicePage(s) {
       serviceType: cat.plural,
       description: s.long,
       provider: { '@id': SITE.url + '/#business' },
-      areaServed: { '@type': 'City', name: 'Pearland' },
+      areaServed: [{ '@type': 'City', name: 'Friendswood' }, { '@type': 'City', name: 'Pearland' }],
       url: `${SITE.url}/services/${s.slug}`,
       offers: { '@type': 'Offer', price: s.price, priceCurrency: 'USD', url: bookUrl(s.blvd), availability: 'https://schema.org/InStock' },
     },
@@ -580,11 +611,11 @@ ${header('services')}
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/services">Menu</a></li><li><a href="/services#${cat.id}">${esc(cat.plural)}</a></li><li aria-current="page">${esc(s.name)}</li></ol></nav>
       <p class="kicker">${esc(group.label)} &middot; ${esc(cat.label)}</p>
-      <h1 class="page-title" id="page-title">${esc(s.name)} in Pearland, TX</h1>
+      <h1 class="page-title" id="page-title">${esc(s.name)} in Friendswood, TX</h1>
       <p class="page-lead">${esc(s.short)}</p>
       <div class="service-hero-meta">
         <span class="service-price-lg">${s.from ? '<span class="service-from">from</span> ' : ''}${money(s.price)}</span>
-        <span class="service-location">${ICONS.pin}Pearland Town Center</span>
+        <span class="service-location">${ICONS.pin}<a href="/friendswood">Friendswood, TX</a></span>
       </div>
       <div class="hero-ctas">
         ${bookLink(s.blvd, direct ? `Book ${esc(s.name)}` : `Book ${esc(cat.label.toLowerCase())}`, 'btn btn-primary btn-lg')}
@@ -617,7 +648,7 @@ ${header('services')}
           <dl class="facts">
             <div><dt>Price</dt><dd>${money(s.price)}</dd></div>
             <div><dt>Category</dt><dd><a href="/services#${cat.id}">${esc(cat.plural)}</a></dd></div>
-            <div><dt>Where</dt><dd>Private suite, ${esc(SITE.address.landmark)}</dd></div>
+            <div><dt>Where</dt><dd>Private suite in <a href="/friendswood">Friendswood</a>, inside ${esc(SITE.address.landmark)}</dd></div>
             <div><dt>Best for</dt><dd>${esc(s.bestFor)}</dd></div>
           </dl>
         </div>
@@ -633,7 +664,7 @@ ${header('services')}
       </aside>
     </div>
   </section>
-  ${ctaBand('Pearland, TX', `Taylor Made Esthetics is inside ${SITE.address.landmark} at ${SITE.address.street}. Free parking, private suite, and online booking that takes seconds.`)}
+  ${ctaBand('Friendswood, TX', `Taylor Made Esthetics is inside ${SITE.address.landmark} at ${SITE.address.street}, Friendswood. A private suite and online booking that takes seconds.`)}
 </main>
 ${footer()}`;
 }
@@ -641,8 +672,8 @@ ${footer()}`;
 // ---------- GALLERY ----------
 export function galleryPage() {
   return `${head({
-    title: 'Gallery: Inside Our Pearland Skincare Suite | Taylor Made Esthetics',
-    description: 'A look inside the Taylor Made Esthetics suite in Pearland Town Center: facials in progress, client results and the private treatment room.',
+    title: 'Gallery: Inside Our Friendswood Skincare Suite | Taylor Made Esthetics',
+    description: 'A look inside the new Taylor Made Esthetics suite in Friendswood, TX, plus facials in progress and client results.',
     canonical: '/gallery',
   })}
 <body class="gallery-page">
@@ -652,8 +683,8 @@ ${header('gallery')}
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Gallery</li></ol></nav>
       <p class="kicker">Inside the suite</p>
-      <h1 class="page-title" id="page-title">Inside Our Pearland Skincare Suite</h1>
-      <p class="page-lead">Treatments in progress, happy clients and the private room where it all happens.</p>
+      <h1 class="page-title" id="page-title">Inside Our Friendswood Skincare Suite</h1>
+      <p class="page-lead">The new Friendswood suite, treatments in progress and happy clients.</p>
     </div>
   </section>
   <section class="section" aria-label="Photos and videos">
@@ -677,10 +708,223 @@ ${header('gallery')}
 ${footer()}`;
 }
 
+
+// ---------- FRIENDSWOOD (location + booking) ----------
+export function friendswoodPage() {
+  const a = SITE.address;
+  const popular = FRIENDSWOOD.popular.map((slug) => SERVICES.find((s) => s.slug === slug));
+  return `${head({
+    title: 'Friendswood Esthetician: Book Facials and Waxing | Taylor Made Esthetics',
+    description: 'Book a facial, HydraFacial, wax or sugaring appointment in Friendswood, TX. Taylor Made Esthetics is a private suite inside Bellissimo Salon & Spa at 119 W Parkwood Ave, Suite 4.',
+    canonical: '/friendswood',
+    image: '/assets/friendswood-now-open-flyer.jpg',
+    schema: [businessSchema(), crumbs(['Home', '/'], ['Friendswood', '/friendswood']), faqSchema(FRIENDSWOOD.faq)],
+    preload: ['/assets/friendswood-suite-treatment-room.webp'],
+  })}
+<body class="location-page">
+${header('friendswood')}
+<main id="main" tabindex="-1">
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Friendswood</li></ol></nav>
+      <p class="kicker">Now open &middot; Friendswood, TX</p>
+      <h1 class="page-title" id="page-title">Book Your Friendswood Facial or Wax</h1>
+      <p class="page-lead">Taylor Made Esthetics is a private skincare and waxing suite at ${esc(a.street)}, inside ${landmarkLink()}. Pick a service, choose a time and confirm online.</p>
+      <div class="hero-ctas">
+        ${bookLink(BLVD.menu, 'Book in Friendswood', 'btn btn-primary btn-lg')}
+        <a href="${SITE.phoneHref}" class="btn btn-outline btn-lg">Call or text ${SITE.phone}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section location-suite" aria-labelledby="suite-title">
+    <div class="container">
+      ${sectionHeader({ label: 'The new suite', title: 'Inside the <em>Friendswood</em> Suite', subtitle: 'One private treatment room. Your appointment is the only one in it.', id: 'suite-title' })}
+      <div class="suite-grid">
+        <div class="suite-video gold-frame">
+          <video controls muted playsinline preload="none" poster="/assets/friendswood-suite-treatment-room.webp" width="720" height="1280" aria-label="A silent walk through the Friendswood suite, panning from the treatment bed to the sink, the gold arch shelves and the product cabinets.">
+            <source src="/assets/friendswood-suite-tour.mp4" type="video/mp4">
+          </video>
+          <p class="gallery-caption">A 23 second walk through the suite. No sound.</p>
+        </div>
+        <ul class="suite-photos">
+          ${FRIENDSWOOD.photos.map((ph) => `<li class="gold-frame"><img src="/${ph.src}" alt="${esc(ph.alt)}" width="${ph.w}" height="${ph.h}" loading="lazy"></li>`).join('\n          ')}
+        </ul>
+      </div>
+      <p class="menu-more"><a href="/gallery" class="btn btn-outline btn-sm">More photos in the gallery</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="popular-title">
+    <div class="container">
+      ${sectionHeader({ label: 'Book online', title: 'Popular in <em>Friendswood</em>', subtitle: 'Tap Book on any service to choose a time. The full menu has every service and price.', id: 'popular-title' })}
+      <div class="menu-panel panel">
+        <ul class="menu-list">
+          ${popular.map((s) => menuRow(s, 'h3')).join('\n')}
+        </ul>
+        <p class="menu-more"><a href="/services" class="btn btn-outline btn-sm">Full menu and prices (${SERVICES.length} services)</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="visit" aria-labelledby="visit-title">
+    <div class="container contact-grid">
+      <div class="contact-info panel">
+        <p class="eyebrow">Visit</p>
+        <h2 class="section-title" id="visit-title">Find the <em>Suite</em></h2>
+        <div class="contact-items">
+          <div class="contact-item"><span class="contact-icon">${ICONS.pin}</span><div><h3>Address</h3><p>${esc(a.street)}<br>Inside ${esc(a.landmark)}<br>${esc(a.city)}, ${esc(a.region)} ${esc(a.zip)}</p><a href="${esc(SITE.directions)}" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a></div></div>
+          <div class="contact-item"><span class="contact-icon">${ICONS.clock}</span><div><h3>Hours</h3>${hoursTable()}</div></div>
+          <div class="contact-item"><span class="contact-icon">${ICONS.phone}</span><div><h3>Call or text</h3><p><a href="${SITE.phoneHref}">${SITE.phone}</a><br><a href="mailto:${SITE.email}">${SITE.email}</a></p></div></div>
+        </div>
+        ${bookLink(BLVD.menu, 'Book in Friendswood', 'btn btn-primary btn-lg')}
+      </div>
+      <div class="contact-map gold-frame">
+        <iframe src="${esc(SITE.mapEmbed)}" width="100%" height="100%" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing Taylor Made Esthetics at 119 W Parkwood Ave in Friendswood"></iframe>
+      </div>
+    </div>
+  </section>
+
+  ${faqBlock(FRIENDSWOOD.faq, { title: 'Friendswood <em>Questions</em>', id: 'friendswood-faq' })}
+  ${ctaBand('Friendswood, TX', `Taylor Made Esthetics is inside ${a.landmark} at ${a.street}. Book online or call and Taylor will set it up for you.`)}
+</main>
+${footer()}`;
+}
+
+// ---------- PEARLAND (second location, not promoted) ----------
+export function pearlandPage() {
+  const p = SITE.pearland;
+  return `${head({
+    title: 'Pearland Skincare and Waxing at Pearland Town Center | Taylor Made Esthetics',
+    description: 'Taylor Made Esthetics at Pearland Town Center, 11200 Broadway St, Suite #28. Pearland appointments are limited for now. Call or text to ask about times, or book the Friendswood suite online.',
+    canonical: '/pearland',
+    schema: [pearlandSchema(), crumbs(['Home', '/'], ['Pearland', '/pearland'])],
+  })}
+<body class="location-page">
+${header('pearland')}
+<main id="main" tabindex="-1">
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Pearland</li></ol></nav>
+      <p class="kicker">Pearland Town Center</p>
+      <h1 class="page-title" id="page-title">Pearland Skincare and Body Waxing</h1>
+      <p class="page-lead">The Pearland suite is still part of Taylor Made Esthetics. Appointments there are limited for now, so call or text to ask about Pearland times.</p>
+      <div class="hero-ctas">
+        <a href="${SITE.phoneHref}" class="btn btn-primary btn-lg">Call or text ${SITE.phone}</a>
+        <a href="/friendswood" class="btn btn-outline btn-lg">Book in Friendswood</a>
+      </div>
+    </div>
+  </section>
+  <section class="section contact" aria-labelledby="pearland-visit">
+    <div class="container contact-grid">
+      <div class="contact-info panel">
+        <p class="eyebrow">Visit</p>
+        <h2 class="section-title" id="pearland-visit">Pearland <em>Suite</em></h2>
+        <div class="contact-items">
+          <div class="contact-item"><span class="contact-icon">${ICONS.pin}</span><div><h3>Address</h3><p>${esc(p.street)}<br>${esc(p.landmark)}<br>${esc(p.city)}, ${esc(p.region)} ${esc(p.zip)}</p><a href="${esc(p.directions)}" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a></div></div>
+          <div class="contact-item"><span class="contact-icon">${ICONS.clock}</span><div><h3>Appointments</h3><p>Limited for now. Call or text and Taylor will tell you which days she is in Pearland.</p></div></div>
+          <div class="contact-item"><span class="contact-icon">${ICONS.phone}</span><div><h3>Call or text</h3><p><a href="${SITE.phoneHref}">${SITE.phone}</a><br><a href="mailto:${SITE.email}">${SITE.email}</a></p></div></div>
+        </div>
+        <p class="contact-note">Taylor's main suite is now in Friendswood, at ${esc(SITE.address.street)}. The same <a href="/services">menu and prices</a> apply. <a href="/friendswood">See the Friendswood suite</a></p>
+      </div>
+      <div class="contact-map gold-frame">
+        <iframe src="${esc(p.mapEmbed)}" width="100%" height="100%" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing Taylor Made Esthetics at Pearland Town Center"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+${footer()}`;
+}
+
+// ---------- BLOG ----------
+const longDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+export function blogIndexPage() {
+  const posts = [...POSTS].sort((x, y) => y.date.localeCompare(x.date));
+  return `${head({
+    title: 'News from Taylor Made Esthetics | Friendswood, TX',
+    description: 'News and updates from Taylor Made Esthetics, a private skincare and waxing suite in Friendswood, TX.',
+    canonical: '/blog',
+    schema: [crumbs(['Home', '/'], ['News', '/blog'])],
+  })}
+<body class="text-page">
+${header('blog')}
+<main id="main" tabindex="-1">
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="container narrow">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">News</li></ol></nav>
+      <p class="kicker">News</p>
+      <h1 class="page-title" id="page-title">News from Taylor Made Esthetics</h1>
+      <p class="page-lead">Updates from the suite.</p>
+    </div>
+  </section>
+  <section class="section" aria-label="Posts">
+    <div class="container narrow">
+      <ul class="post-list">
+        ${posts.map((p) => `<li class="post-card gold-frame">
+          <a class="post-card-media" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true"><img src="/${p.image}" alt="" width="1200" height="1200" loading="lazy"></a>
+          <div class="post-card-body">
+            <p class="post-date"><time datetime="${p.date}">${longDate(p.date)}</time></p>
+            <h2 class="post-card-title"><a href="/blog/${p.slug}">${esc(p.title)}</a></h2>
+            <p>${esc(p.excerpt)}</p>
+            <a class="related-all" href="/blog/${p.slug}">Read the post${ICONS.arrow}</a>
+          </div>
+        </li>`).join('\n')}
+      </ul>
+    </div>
+  </section>
+</main>
+${footer()}`;
+}
+
+export function blogPostPage(post) {
+  const block = (b) => {
+    if (b.h2) return `<h2>${b.h2}</h2>`;
+    if (b.p) return `<p>${b.p}</p>`;
+    if (b.list) return `<ul>${b.list.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+    if (b.img) return `<figure class="post-figure${b.portrait ? ' is-portrait' : ''} gold-frame"><img src="/${b.img}" alt="${esc(b.alt)}" width="${b.w}" height="${b.h}" loading="lazy"></figure>`;
+    if (b.book) return `<p class="post-cta">${bookLink(BLVD.menu, esc(b.book), 'btn btn-primary')}<a href="/friendswood" class="btn btn-outline">Friendswood location</a></p>`;
+    return '';
+  };
+  const url = `/blog/${post.slug}`;
+  return `${head({
+    title: `${post.title} | Taylor Made Esthetics`,
+    description: post.description,
+    canonical: url,
+    image: '/' + post.image,
+    ogType: 'article',
+    schema: [
+      { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.description, datePublished: post.date, dateModified: post.date, image: SITE.url + '/' + post.image, mainEntityOfPage: SITE.url + url, author: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/' }, publisher: { '@id': SITE.url + '/#business' }, about: { '@id': SITE.url + '/#business' } },
+      businessSchema(),
+      crumbs(['Home', '/'], ['News', '/blog'], [post.title, url]),
+    ],
+  })}
+<body class="text-page post-page">
+${header('blog')}
+<main id="main" tabindex="-1">
+  <article>
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="container narrow">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog">News</a></li><li aria-current="page">${esc(post.crumb || post.title)}</li></ol></nav>
+        <p class="kicker"><time datetime="${post.date}">${longDate(post.date)}</time></p>
+        <h1 class="page-title" id="page-title">${esc(post.title)}</h1>
+      </div>
+    </section>
+    <section class="section post-section">
+      <div class="container narrow panel prose post-body">
+        ${post.body.map(block).join('\n        ')}
+      </div>
+    </section>
+  </article>
+  ${ctaBand('Friendswood, TX', `Taylor Made Esthetics is inside ${SITE.address.landmark} at ${SITE.address.street}. Book online or call and Taylor will set it up for you.`)}
+</main>
+${footer()}`;
+}
+
 // ---------- ACCESSIBILITY STATEMENT ----------
 export function accessibilityPage() {
   return `${head({
-    title: 'Accessibility Statement | Taylor Made Esthetics, Pearland TX',
+    title: 'Accessibility Statement | Taylor Made Esthetics, Friendswood TX',
     description: 'Taylor Made Esthetics is committed to a website that everyone can use. Read what we do to meet WCAG 2.2 AA and how to reach us if something is in your way.',
     canonical: '/accessibility',
   })}
@@ -690,7 +934,7 @@ ${header('accessibility')}
   <section class="page-hero" aria-labelledby="page-title">
     <div class="container narrow">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Accessibility</li></ol></nav>
-      <h1 class="page-title" id="page-title">Accessibility at Taylor Made Esthetics, Pearland TX</h1>
+      <h1 class="page-title" id="page-title">Accessibility at Taylor Made Esthetics, Friendswood TX</h1>
       <p class="page-lead">We want every client to be able to learn about our services and book an appointment, whatever device or assistive technology they use.</p>
     </div>
   </section>
@@ -738,4 +982,4 @@ ${header('')}
 ${footer()}`;
 }
 
-export { SERVICES, CATEGORIES, SITE };
+export { SERVICES, CATEGORIES, SITE, POSTS };

@@ -10,14 +10,28 @@ export const SITE = {
   phone: '346-219-3881',
   phoneHref: 'tel:+13462193881',
   email: 'info@taylormadeesthetics.net',
+  // Main location. Opened January 2027.
   address: {
+    street: '119 W Parkwood Ave, Suite 4',
+    landmark: 'Bellissimo Salon & Spa',
+    landmarkUrl: 'https://www.bellissimofriendswood.com/',
+    city: 'Friendswood',
+    region: 'TX',
+    zip: '77546',
+  },
+  geo: { lat: 29.5089, lng: -95.1887 },
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=119+W+Parkwood+Ave+Suite+4%2C+Friendswood%2C+TX+77546',
+  // Second location. Kept on the site but not promoted: appointments there are limited for now.
+  pearland: {
     street: '11200 Broadway St, Suite #28',
     landmark: 'Pearland Town Center',
     city: 'Pearland',
     region: 'TX',
     zip: '77584',
+    geo: { lat: 29.5529, lng: -95.3923 },
+    directions: 'https://www.google.com/maps/place/Taylor+Made+Esthetics,+11200+W+Broadway+St,+Pearland,+TX+77584/@29.5529388,-95.3922782,17z/',
+    mapEmbed: 'https://www.google.com/maps?q=11200+Broadway+St+Suite+28%2C+Pearland%2C+TX+77584&z=15&output=embed',
   },
-  geo: { lat: 29.5635, lng: -95.2861 },
   hours: [
     { days: 'Monday to Thursday', open: '9:00 AM', close: '5:00 PM', schemaDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '09:00', closes: '17:00' },
     { days: 'Friday', open: '9:00 AM', close: '8:00 PM', schemaDays: ['Friday'], opens: '09:00', closes: '20:00' },
@@ -29,10 +43,11 @@ export const SITE = {
     facebook: 'https://www.facebook.com/taylormadeesthetics',
     tiktok: 'https://www.tiktok.com/@taylormadeesthetics',
   },
+  // The Google Business Profile that holds the reviews. Update these three if the profile moves or a new one is made.
   googleMaps: 'https://www.google.com/maps/place/Taylor+Made+Esthetics,+11200+W+Broadway+St,+Pearland,+TX+77584/@29.5529388,-95.3922782,17z/',
   googlePlaceId: 'ChIJaWoQw9HtQIYRZee-ySU6ZFw',
   googleReview: 'https://search.google.com/local/writereview?placeid=ChIJaWoQw9HtQIYRZee-ySU6ZFw',
-  mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3472.5!2d-95.2861!3d29.5635!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjnCsDMzJzQ4LjYiTiA5NcKwMTcnMTAuMCJX!5e0!3m2!1sen!2sus!4v1',
+  mapEmbed: 'https://www.google.com/maps?q=119+W+Parkwood+Ave%2C+Friendswood%2C+TX+77546&z=16&output=embed',
   elfsightApp: 'ef6a465c-379a-4ef6-9faf-fe41f84d82e6',
 };
 
@@ -52,19 +67,24 @@ export const BLVD = {
 export const bookUrl = (path = BLVD.menu) =>
   `${BLVD.base}?visitType=SELF_VISIT&path=${encodeURIComponent(path)}`;
 
-// Promo popup. Set enabled:false to turn it off. Swap the image, copy and
-// booking path when the next deal comes in.
+// Announcement popup. Set enabled:false to turn it off. Swap the image, copy and
+// booking path when the next announcement or deal comes in.
 export const PROMO = {
   enabled: true,
-  id: 'spooky-good-deal-2026-10', // change this id to show the popup again to people who closed the old one
-  eyebrow: 'Spooky season',
-  title: 'Spooky Good Deal',
-  highlight: '50% off all services',
-  body: 'Facials, body waxing, sugar waxing, skin care treatments and more, all half off for a limited time. Beautiful skin is always in season.',
-  fine: 'Limited time. Discount applied at your appointment.',
-  image: 'assets/promo-spooky.webp',
-  imageAlt: 'Taylor Made Esthetics Halloween flyer: Spooky Good Deal, 50 percent off all services including facials, body waxing, sugar waxing and skin care treatments. A pink ghost holds a Glow Season cup beside pink pumpkins and candles.',
-  cta: { label: 'Book now and save 50%', path: BLVD.menu },
+  id: 'friendswood-now-open-2027-01', // change this id to show the popup again to people who closed the old one
+  eyebrow: 'Happy New Year',
+  title: 'Now Open in Friendswood',
+  highlight: 'Corrective skincare, facials and waxing',
+  body: 'Taylor Made Esthetics has a new private suite inside Bellissimo Salon & Spa. Book your first Friendswood appointment online.',
+  address: ['119 W Parkwood Ave, Suite 4', 'Friendswood, TX 77546'],
+  fine: '',
+  image: 'assets/friendswood-suite-treatment-room.webp',
+  imageW: 1080,
+  imageH: 1920,
+  imageAlt: 'The new Taylor Made Esthetics suite in Friendswood: a white treatment bed on pale marble tile, white and gold shelving, and a dried pampas arrangement on the wall.',
+  cta: { label: 'Book in Friendswood', path: BLVD.menu },
+  secondary: { label: 'See the new suite', href: '/friendswood' },
+  dismiss: 'Close',
 };
 
 export const GROUPS = [
@@ -549,7 +569,7 @@ export const QUICK_BOOK = [
 ];
 
 export const EXPERIENCE = [
-  { title: 'Private Suite', text: 'Your own quiet treatment room inside Pearland Town Center. No open floor, no waiting on someone else\'s appointment.', icon: 'suite' },
+  { title: 'Private Suite', text: 'Your own quiet treatment room inside Bellissimo Salon & Spa in Friendswood. No open floor, no waiting on someone else\'s appointment.', icon: 'suite' },
   { title: 'Customized Plans', text: 'Every visit starts with a skin analysis. Products, pressure and timing are chosen for your skin, not pulled from a menu.', icon: 'plan' },
   { title: 'Results You Can See', text: 'Corrective skincare is Taylor\'s specialty. Progress is tracked and your home routine is adjusted as your skin changes.', icon: 'results' },
   { title: 'Professional Products', text: 'Only professional-grade skincare and premium hard wax touch your skin. No shortcuts, no harsh fillers.', icon: 'products' },
@@ -569,6 +589,15 @@ export const MEMBERSHIP = {
 };
 
 export const GALLERY = [
+  { type: 'image', src: 'assets/friendswood-suite-treatment-room.webp', w: 1080, h: 1920,
+    alt: 'The Friendswood suite: a white treatment bed on pale marble tile, white and gold shelving and a dried pampas arrangement on the wall.' },
+  { type: 'video', src: 'assets/friendswood-suite-tour.mp4', poster: 'assets/friendswood-suite-treatment-room.webp', w: 720, h: 1280,
+    alt: 'A silent walk through the Friendswood suite, panning from the treatment bed to the sink, the gold arch shelves and the product cabinets.',
+    caption: 'A walk through the new Friendswood suite.' },
+  { type: 'image', src: 'assets/friendswood-suite-treat-yourself.webp', w: 1080, h: 1920,
+    alt: 'Gold arch wall shelves above a wooden ledge holding a white "Treat Yourself" sign in the Friendswood suite.' },
+  { type: 'image', src: 'assets/friendswood-suite-sink-shelves.webp', w: 1080, h: 1920,
+    alt: 'The sink corner of the Friendswood suite, with white cabinets, wooden shelves and a letter board that reads "Skin care is essential".' },
   { type: 'image', src: 'assets/taylor-steam-facial.webp', w: 1000, h: 1333,
     alt: 'Taylor directing a facial steamer toward a client who is lying back on the treatment bed with a pink headband, inside the Taylor Made Esthetics suite.' },
   { type: 'image', src: 'assets/client-glow-closeup.webp', w: 722, h: 1400,
@@ -585,9 +614,68 @@ export const GALLERY = [
 ];
 
 export const FAQ = [
-  { q: 'Where is Taylor Made Esthetics located?', a: 'Inside Pearland Town Center at 11200 Broadway St, Suite #28, Pearland, TX 77584. The suite is private, with free parking at the center.' },
+  { q: 'Where is Taylor Made Esthetics located?', a: 'In Friendswood, inside Bellissimo Salon & Spa at 119 W Parkwood Ave, Suite 4, Friendswood, TX 77546. The suite is private, so the room is yours for the whole appointment.' },
+  { q: 'Do you still see clients in Pearland?', a: 'Yes. The suite at Pearland Town Center (11200 Broadway St, Suite #28) is still part of Taylor Made Esthetics, with limited appointments for now. Call or text 346-219-3881 to ask about Pearland times.' },
   { q: 'How do I book an appointment?', a: 'Tap any Book button on this site. Each service opens directly in our online booking page, where you choose a time and confirm. You can also call or text 346-219-3881.' },
   { q: 'Do you offer services for men?', a: 'Yes. Men\'s facials, grooming, waxing and signature packages are listed under For Him, and every service is performed in a private room.' },
   { q: 'What is your cancellation policy?', a: 'Please give at least 24 hours notice to cancel or move an appointment so the time can go to another client. Details are shown when you book.' },
   { q: 'Is there a membership?', a: 'The VIP Membership gives you 10% off every service, priority booking and member-only offers. You can cancel or pause anytime.' },
+];
+
+// ---------- Friendswood location page ----------
+export const FRIENDSWOOD = {
+  // Services shown with Book buttons on the Friendswood page.
+  popular: ['hydrafacial', 'luxury-facial', 'anti-acne-facial', 'brazilian-wax', 'sugar-brazilian', 'brow-shaping-wax', 'executive-facial', 'manzilian'],
+  photos: [
+    { src: 'assets/friendswood-suite-treat-yourself.webp', w: 1080, h: 1920, alt: 'Gold arch wall shelves above a wooden ledge holding a white "Treat Yourself" sign.' },
+    { src: 'assets/friendswood-suite-sink-shelves.webp', w: 1080, h: 1920, alt: 'The sink corner of the suite, with white cabinets, wooden shelves and a letter board that reads "Skin care is essential".' },
+    { src: 'assets/friendswood-suite-pampas-wall.webp', w: 1080, h: 1100, alt: 'A dried pampas and palm arrangement above gold wall racks, white cabinets and a towel warmer.' },
+  ],
+  faq: [
+    { q: 'Where is the Friendswood suite?', a: 'Inside Bellissimo Salon & Spa at 119 W Parkwood Ave, Suite 4, Friendswood, TX 77546.' },
+    { q: 'How do I book a Friendswood appointment?', a: 'Tap any Book button on this page, choose your service and pick a time. You can also call or text 346-219-3881 and Taylor will book it for you.' },
+    { q: 'Which services are offered in Friendswood?', a: 'Facials, HydraFacial, corrective skincare, body waxing, sugaring, brows and lashes, spa packages and men\'s grooming. The full menu with prices is on the services page.' },
+    { q: 'Is the suite private?', a: 'Yes. It is a single treatment room, so there is no shared floor and no one else in the room during your appointment.' },
+    { q: 'Is the Pearland location still open?', a: 'The Pearland Town Center suite is still part of Taylor Made Esthetics, with limited appointments for now. Call or text 346-219-3881 to ask about Pearland times.' },
+  ],
+};
+
+// ---------- Blog ----------
+// Each post: slug (the URL under /blog/), title, date, description, image and body blocks.
+// Block types: p (text, may contain links), h2, img, list, book.
+export const POSTS = [
+  {
+    slug: 'now-open-in-friendswood-tx',
+    title: 'Taylor Made Esthetics Is Now Open in Friendswood, TX',
+    crumb: 'Now open in Friendswood',
+    date: '2027-01-01',
+    description: 'Taylor Made Esthetics has opened a private skincare and waxing suite in Friendswood, TX, inside Bellissimo Salon & Spa at 119 W Parkwood Ave, Suite 4. See the suite and book online.',
+    image: 'assets/friendswood-now-open-flyer.jpg',
+    excerpt: 'A new private suite for facials, corrective skincare and waxing at 119 W Parkwood Ave, Suite 4, inside Bellissimo Salon & Spa.',
+    body: [
+      { p: 'Happy New Year. Taylor Made Esthetics is now open in Friendswood. The new private suite is inside <a href="https://www.bellissimofriendswood.com/" target="_blank" rel="noopener">Bellissimo Salon &amp; Spa<span class="sr-only"> (opens in a new tab)</span></a> at 119 W Parkwood Ave, Suite 4, Friendswood, TX 77546.' },
+      { img: 'assets/friendswood-now-open-flyer.webp', w: 1200, h: 1200, alt: 'Announcement graphic: Happy New Year, Now Open in Friendswood. Taylor Made Esthetics, corrective skincare, facials and waxing, 119 W Parkwood Ave, Suite 4, Friendswood, TX 77546. Book online at taylormadeesthetics.net.' },
+      { h2: 'What you can book in Friendswood' },
+      { p: 'Taylor is a licensed esthetician who specializes in corrective skincare. Friendswood appointments are open for:' },
+      { list: [
+        '<a href="/services#her-facials">Facials</a>, including the <a href="/services/hydrafacial">HydraFacial</a> and the <a href="/services/anti-acne-facial">Anti-Acne Facial</a>',
+        '<a href="/services#waxing">Body waxing</a>, including the <a href="/services/brazilian-wax">Brazilian wax</a>',
+        '<a href="/services#sugar">Sugar waxing</a> for sensitive skin',
+        '<a href="/services#brows-lashes">Brows and lashes</a>',
+        '<a href="/services#for-him">Men\'s facials, grooming and waxing</a>',
+      ] },
+      { p: 'Prices are listed on the <a href="/services">full menu</a>, and every service books online.' },
+      { h2: 'A look inside the new suite' },
+      { p: 'The Friendswood suite is one private treatment room. Your appointment is the only one in the room.' },
+      { img: 'assets/friendswood-suite-treatment-room.webp', w: 1080, h: 1920, alt: 'The Friendswood suite: a white treatment bed on pale marble tile, white and gold shelving and a dried pampas arrangement on the wall.', portrait: true },
+      { p: 'There are more photos and a short video walk through on the <a href="/friendswood">Friendswood location page</a>.' },
+      { h2: 'How to book' },
+      { p: 'Book online at any time, or call or text <a href="tel:+13462193881">346-219-3881</a> and Taylor will set up your appointment.' },
+      { book: 'Book in Friendswood' },
+      { h2: 'What about Pearland?' },
+      { p: 'The suite at Pearland Town Center is still part of Taylor Made Esthetics, with limited appointments for now. Call or text to ask about <a href="/pearland">Pearland times</a>.' },
+      { h2: 'Where to find the Friendswood suite' },
+      { p: '119 W Parkwood Ave, Suite 4, Friendswood, TX 77546, inside Bellissimo Salon &amp; Spa. <a href="https://www.google.com/maps/dir/?api=1&amp;destination=119+W+Parkwood+Ave+Suite+4%2C+Friendswood%2C+TX+77546" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a>.' },
+    ],
+  },
 ];
