@@ -98,9 +98,12 @@
     // A Book click inside the promo closes it and hands off to the booking dialog.
     promoRoot.addEventListener('click', function (e) {
       if (e.target.closest('a.js-book')) { try { localStorage.setItem(key, '1'); } catch (err) {} promoRoot.hidden = true; document.body.style.overflow = ''; }
+      // A plain link inside the popup (for example "See the new suite") also counts as seen.
+      else if (e.target.closest('.promo-content a[href]')) { try { localStorage.setItem(key, '1'); } catch (err) {} }
     });
-    var onHome = document.body.classList.contains('home');
-    if (!seen && onHome) {
+    // Shown once per visitor on any page except the pages the announcement points to.
+    var skipPromo = document.body.classList.contains('location-page') || document.body.classList.contains('post-page');
+    if (!seen && !skipPromo) {
       var fired = false;
       var fire = function () {
         if (fired || (booking && booking.isOpen())) return;
